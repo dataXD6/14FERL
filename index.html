@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Love Story ❤️</title>
+    
+    <!-- Премиум шрифты -->
+    <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Manrope:wght@300;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #050505;
+            --primary: #ff2d55; /* iOS Red */
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.6);
+            --safe-top: env(safe-area-inset-top);
+            --safe-bottom: env(safe-area-inset-bottom);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Manrope', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- ФОН (Градиентные шары) --- */
+        .ambient-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% -20%, #1a0b10, #000);
+        }
+        
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: floatOrb 10s infinite ease-in-out;
+        }
+        .orb-1 { width: 300px; height: 300px; background: #ff2d55; top: -50px; left: -50px; }
+        .orb-2 { width: 250px; height: 250px; background: #5856d6; bottom: 10%; right: -50px; animation-delay: -5s; }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, -30px); }
+        }
+
+        /* --- HEADER (Плеер и Заголовок) --- */
+        header {
+            padding: calc(var(--safe-top) + 20px) 20px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            position: relative;
+        }
+
+        .music-pill {
+            background: rgba(20, 20, 20, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .equalizer {
+            display: flex;
+            gap: 2px;
+            height: 12px;
+            align-items: flex-end;
+        }
+        .bar {
+            width: 2px;
+            background: var(--primary);
+            animation: eq 1s infinite ease-in-out;
+        }
+        .bar:nth-child(2) { animation-delay: 0.1s; height: 60%; }
+        .bar:nth-child(3) { animation-delay: 0.2s; height: 30%; }
+        @keyframes eq { 0%, 100% { height: 4px; } 50% { height: 100%; } }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 85vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Italiana', serif;
+            font-size: 4.5rem;
+            line-height: 0.9;
+            margin: 0;
+            background: linear-gradient(to bottom, #fff, #aaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0;
+            animation: fadeUp 1s forwards 0.3s;
+        }
+
+        .date-badge {
+            margin-top: 20px;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            opacity: 0;
+            animation: fadeUp 1s forwards 0.6s;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: calc(var(--safe-bottom) + 30px);
+            font-size: 2rem;
+            opacity: 0.5;
+            animation: bounce 2s infinite;
+        }
+
+        /* --- STORY CARDS --- */
+        .story-container {
+            padding: 50px 20px 150px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .card-group {
+            position: relative;
+            margin-bottom: 100px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        
+        .card-group.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .photo-card {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px -10px rgba(0,0,0,0.5);
+            background: #111;
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Стильные подписи (Glass) */
+        .caption-glass {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 18px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .caption-glass h3 {
+            margin: 0 0 5px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--primary);
+        }
+        
+        .caption-glass p {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.4;
+            font-weight: 300;
+        }
+
+        /* --- FINAL ACTION --- */
+        .footer-action {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(10, 10, 10, 0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 20px 20px calc(var(--safe-bottom) + 20px);
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transform: translateY(100%);
+            transition: transform 0.5s ease;
+            z-index: 200;
+        }
+        
+        .footer-action.visible {
+            transform: translateY(0);
+        }
+
+        .action-text {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        
+        .btn-main {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 16px;
+            box-shadow: 0 5px 20px rgba(255, 45, 85, 0.4);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .btn-main:active { transform: scale(0.95); }
+
+        /* ANIMATIONS */
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- Фон -->
+    <div class="ambient-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <!-- Шапка -->
+    <header>
+        <div class="music-pill">
+            <div class="equalizer">
+                <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            </div>
+            <span>Никита Трафик - Ксюша любимая! </span>
+        </div>
+        <div style="font-size: 1.5rem;"></div>
+    </header>
+
+    <!-- Главный экран -->
+    <section class="hero">
+        <h1 class="parallax" data-speed="0.2">с 14<br>ФЕВРАЛЯ<br>ЛЮБИМАЯ</h1>
+        <div class="date-badge">моя валентинка <3 </div>
+        <div class="scroll-hint"> |</div>
+    </section>
+
+    <!-- История -->
+    <div class="story-container">
+
+        <!-- КАРТОЧКА 1: Вступление (Unsplash Placeholder) -->
+        <div class="card-group">
+            <div class="photo-card">
+                <img src="https://s3.radikal.cloud/2026/02/13/IZOB1eb1a58175e92db07.jpg" alt="ИЗОБ1" border="0">
+                <div class="caption-glass">
+                    <h3>Chapter 1</h3>
+                    <p>Всё начинается с одного взгляда. С одной случайности, которая меняет всё.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- КАРТОЧКА 2: Атмосфера (Unsplash Placeholder) -->
+        <div class="card-group">
+            <div class="photo-card">
+                <img src="https://s3.radikal.cloud/2026/02/13/IZOB2d8d6934a5e62d619.jpg" alt="ИЗОБ2" border="0">
+                <div class="caption-glass">
+                    <h3>Chapter 2</h3>
+                    <p>Лучшие моменты — это те, когда мы просто рядом и смеемся над ерундой.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- КАРТОЧКА 3: ТВОЕ ФОТО (ГЛАВНОЕ) -->
+        <div class="card-group">
+            <div class="photo-card" style="border: 2px solid var(--primary); box-shadow: 0 0 30px rgba(255, 45, 85, 0.3);">
+                <!-- ВСТРОЕННОЕ ФОТО В BASE64 -->
+                <img src="https://s3.radikal.cloud/2026/02/13/IZOB310432f8db374df77.jpg" alt="ИЗОБ3" border="0">
+                
+                <div class="caption-glass" style="background: rgba(255, 45, 85, 0.15);">
+                    <h3 style="color: #fff;">The Muse</h3>
+                    <p style="font-weight: 600;">Ты — причина, по которой этот день особенный. Люблю тебя!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- КАРТОЧКА 4: Финал (Unsplash Placeholder) -->
+        <div class="card-group">
+            <div class="photo-card">
+                <img src="https://s1.radikal.cloud/2026/02/13/IZOB4d7371b7efd6e2e3c.jpg" alt="ИЗОБ4" border="0">
+                <div class="caption-glass">
+                    <h3>Forever</h3>
+                    <p>Запомни ты самая лучшая в этом мире любимая <3 </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Canvas для салюта -->
+    <canvas id="confetti" style="position: fixed; top: 0; left: 0; pointer-events: none; z-index: 999;"></canvas>
+
+    <script>
+        // 1. Плавное появление карточек при скролле
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.2 });
+
+        document.querySelectorAll('.card-group').forEach(card => {
+            observer.observe(card);
+        });
+
+        // 2. Появление нижней панели в конце
+        window.addEventListener('scroll', () => {
+            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 100) {
+                document.getElementById('footerAction').classList.add('visible');
+            } else {
+                document.getElementById('footerAction').classList.remove('visible');
+            }
+        });
+
+        // 3. Эффект салюта
+        function celebrate() {
+            const canvas = document.getElementById('confetti');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            let particles = [];
+            const colors = ['#ff2d55', '#ffcc00', '#ffffff', '#5856d6'];
+
+            for(let i=0; i<150; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height,
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: -(Math.random() * 10 + 10),
+                    size: Math.random() * 5 + 2,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 100
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p, index) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.2; // Gravity
+                    p.life--;
+                    
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if(p.life <= 0) particles.splice(index, 1);
+                });
+                
+                if(particles.length > 0) requestAnimationFrame(animate);
+            }
+            animate();
+            
+            // Haptic Feedback (Вибрация)
+            if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+        }
+    </script>
+</body>
+</html>
